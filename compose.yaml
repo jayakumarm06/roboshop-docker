@@ -65,6 +65,18 @@ services:
             AMQP_PASS: "roboshop123"
         depends_on:
          - rabbitmq
+    frontend:
+      image: frontend:1.0.0
+      container_name: frontend
+      build: ./frontend
+      ports: # -p 80:80
+        - "80:80"
+      depends_on:
+       - catalogue
+       - user
+       - cart
+       - shipping
+       - payment
 
     
 
