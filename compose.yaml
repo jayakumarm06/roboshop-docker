@@ -1,20 +1,24 @@
 services:
     mongodb:
-      image: mongodb:1.0.0 #docker build -t mongodb:1.0.0 .
+      image: jaikumarm06/mongodb:1.0.0 #docker build -t mongodb:1.0.0 .
       build: ./mongodb #dockerfile exists in this root folder ./mongodb
       container_name: mongodb #--name mongodb
+      volumes:
+      - mongodb-data:/data/db
 
     catalogue: 
       build: ./catalogue
-      image: catalogue:1.0.0
+      image: jaikumarm06/catalogue:1.0.0
       container_name: catalogue
       depends_on:
         - mongodb
     redis:
       container_name: redis
       image: redis:7.4.12
+      volumes:
+      - redis-data:/data
     user:
-      image: user:1.0.0
+      image: jaikumarm06/user:1.0.0
       build: ./user
       container_name: user
       depends_on:
@@ -22,7 +26,7 @@ services:
        - mongodb
     cart:
       build: ./cart
-      image: cart:1.0.0
+      image: jaikumarm06/cart:1.0.0
       container_name: cart
       environment:
         REDIS_HOST: "redis" 
@@ -30,14 +34,16 @@ services:
         CATALOGUE_PORT: "8080"
     mysql:
       build: ./mysql
-      image: mysql:1.0.0
+      image: jaikumarm06/mysql:1.0.0
       container_name: mysql
       environment:
           MYSQL_ROOT_PASSWORD: "RoboShop@1"
+      volumes:
+      - mysql-data:/var/lib/mysql
     shipping:
       build: ./shipping
       container_name: shipping
-      image: shipping:1.0.0
+      image: jaikumarm06/shipping:1.0.0
       environment:
           CART_ENDPOINT: "cart:8080"
           DB_HOST: "mysql"
@@ -51,8 +57,10 @@ services:
       environment:
         RABBITMQ_DEFAULT_USER: roboshop
         RABBITMQ_DEFAULT_PASS: roboshop123
+      volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
     payment:
-      image: payment:1.0.0
+      image: jaikumarm06/payment:1.0.0
       container_name: payment
       build: ./payment
       environment:
@@ -66,7 +74,7 @@ services:
       depends_on:
         - rabbitmq
     frontend:
-      image: frontend:1.0.0
+      image: jaikumarm06/frontend:1.0.0 #docker build -t jaikumarm06/frontend:1.0.0 .
       container_name: frontend
       build: ./frontend
       ports: # -p 80:80
@@ -86,3 +94,8 @@ networks:
     driver: bridge
     name: roboshop
  
+volumes:
+  mongodb-data: #docker volume create mongdb-data
+  redis-data:
+  mysql-data:
+  rabbitmq-data:
