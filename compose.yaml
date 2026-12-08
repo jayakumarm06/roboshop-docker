@@ -23,6 +23,9 @@ services:
       image: jaikumarm06/user:1.0.0
       build: ./user
       container_name: user
+      environment:
+        MONGO_URL: "mongodb://mongodb:27017/users"
+        REDIS_URL: "redis://redis:6379"
       depends_on:
        - redis
        - mongodb
